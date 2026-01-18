@@ -1,0 +1,15 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.10.0
+python-multipart>=0.0.20
+requests>=2.31.0
+gradio_client>=0.15.0
+
+# LangChain for prompt templates (JSON output)
+langchain>=0.1.0
+langchain-core>=0.1.0
+
+# Excel support for RAG
+openpyxl>=3.1.0
+pandas>=2.0.0
+
