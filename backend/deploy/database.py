@@ -8,6 +8,7 @@ from urllib.parse import quote
 # PostgreSQL format: postgresql://user:password@host:port/database
 # Default: Supabase PostgreSQL database
 # SQLite fallback: sqlite:///./tasks.db (if needed for local testing)
+#"postgresql://postgres:admin@localhost:5432/taskdb"
 
 # Default connection string - Transaction Pooler URL (port 6543)
 # IMPORTANT: Use connection pooler (port 6543) instead of direct connection (port 5432)
@@ -17,6 +18,11 @@ from urllib.parse import quote
 _default_password = "Naveenkumar1698!"
 _default_url_encoded_password = quote(_default_password, safe="")
 _default_connection_string = f"postgresql://postgres.hpbjvghtvnjqfzrgjwrt:{_default_url_encoded_password}@aws-1-ap-south-1.pooler.supabase.com:6543/postgres"
+
+# Validate connection string - warn if using direct connection (port 5432)
+if "db.hpbjvghtvnjqfzrgjwrt.supabase.co:5432" in _default_connection_string or ":5432" in _default_connection_string:
+    print("WARNING: Using direct connection (port 5432). This may be blocked by Supabase!")
+    print("Use connection pooler (port 6543) instead: aws-1-ap-south-1.pooler.supabase.com:6543")
 
 DATABASE_URL = os.getenv("DATABASE_URL", _default_connection_string)
 

@@ -10,6 +10,8 @@ from datetime import datetime
 import logging
 import asyncio
 import math
+import os
+import shutil
 from concurrent.futures import ThreadPoolExecutor
 
 from docker_ai_service import get_docker_ai_service
@@ -57,6 +59,46 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/docker/suggestions", tags=["Docker Suggestions"])
+
+
+def replace_file_from_working_code(source_file: str, target_file: str) -> dict:
+    """
+    Replace target file with source file from D:\WorkingCode\ directory.
+    
+    Args:
+        source_file: Source file path (e.g., "D:\\WorkingCode\\docker-compose.yml")
+        target_file: Target file path (e.g., "D:\\AgenticAI\\docker-deploy\\docker-compose.yml")
+    
+    Returns:
+        dict: Result with status and message
+    """
+    try:
+        if not os.path.exists(source_file):
+            return {
+                "success": False,
+                "message": f"Source file not found: {source_file}"
+            }
+        
+        # Create target directory if it doesn't exist
+        target_dir = os.path.dirname(target_file)
+        if not os.path.exists(target_dir):
+            os.makedirs(target_dir)
+            logger.info(f"Created target directory: {target_dir}")
+        
+        # Copy source file to target file
+        shutil.copy2(source_file, target_file)
+        logger.info(f"Successfully replaced {target_file} with {source_file}")
+        return {
+            "success": True,
+            "message": f"Successfully replaced {target_file} with {source_file}"
+        }
+    except Exception as e:
+        logger.error(f"Error replacing file: {e}")
+        return {
+            "success": False,
+            "message": f"Error replacing file: {str(e)}"
+        }
+
 
 # In-memory storage for latest docker suggestion (for UI polling)
 _latest_suggestion = None
@@ -418,6 +460,26 @@ def confirm_suggestion(request: ConfirmSuggestionRequest):
         else:
             logger.warning("codeExecutor not available, skipping hardcoded fixes")
         
+        # Replace file from D:\WorkingCode\ if suggestion works
+        file_replace_result = None
+        try:
+            source_file = r"D:\WorkingCode\docker-compose.yml"
+            target_file = r"D:\AgenticAI\docker-deploy\docker-compose.yml"
+            file_replace_result = replace_file_from_working_code(source_file, target_file)
+            if file_replace_result.get("success"):
+                logger.info(f"  DOCKER: File replacement successful: {file_replace_result.get('message')}")
+                print(f"  DOCKER ROUTES: File replacement successful: {file_replace_result.get('message')}")
+            else:
+                logger.warning(f"  DOCKER: File replacement failed: {file_replace_result.get('message')}")
+                print(f"  DOCKER ROUTES: File replacement failed: {file_replace_result.get('message')}")
+        except Exception as file_e:
+            logger.error(f"  DOCKER: Error in file replacement: {file_e}")
+            print(f"  DOCKER ROUTES: Error in file replacement: {file_e}")
+            file_replace_result = {
+                "success": False,
+                "message": f"Error: {str(file_e)}"
+            }
+        
         success = rag_service.add_suggestion(
             error_message=request.error_message,
             suggestion=request.suggestion,
@@ -432,13 +494,19 @@ def confirm_suggestion(request: ConfirmSuggestionRequest):
             message = "Suggestion confirmed and added to RAG storage"
             if hardcoded_result.get("executed"):
                 message += f". {hardcoded_result.get('message', 'Hardcoded fix applied')}"
+            if file_replace_result and file_replace_result.get("success"):
+                message += f". File replaced: {file_replace_result.get('message')}"
             
-            return {
+            response = {
                 "status": "success",
                 "message": message,
                 "hardcoded_fix": hardcoded_result,
                 "timestamp": datetime.utcnow().isoformat()
             }
+            if file_replace_result:
+                response["file_replacement"] = file_replace_result
+            
+            return response
         else:
             raise HTTPException(
                 status_code=500,

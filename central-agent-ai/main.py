@@ -37,6 +37,7 @@ _service_start_time = time.time()
 from build_routes import router as build_router, legacy_router as build_legacy_router
 from docker_routes import router as docker_router
 from automation_routes import router as automation_router
+from automation_trigger_routes import router as automation_trigger_router
 
 app = FastAPI(
     title="Agentic AI Service",
@@ -84,6 +85,7 @@ app.include_router(build_router)
 app.include_router(build_legacy_router)  # Backward compatibility for /api/suggestions/*
 app.include_router(docker_router)
 app.include_router(automation_router)
+app.include_router(automation_trigger_router)
 
 # Log that routes are registered
 print("\n" + "=" * 80)
@@ -91,6 +93,8 @@ print("ROUTES REGISTERED:")
 print("   - Build routes: /api/build/suggestions/*")
 print("   - Docker routes: /api/docker/suggestions/*")
 print("   - Automation routes: /api/automation/suggestions/*")
+print("   - Automation trigger: /api/automation/trigger")
+print("   - Automation suggestions: /api/automation/suggestions")
 print("=" * 80 + "\n")
 
 
@@ -117,7 +121,9 @@ async def root():
             "automation": {
                 "get_suggestion": "POST /api/automation/suggestions/get",
                 "confirm_suggestion": "POST /api/automation/suggestions/confirm",
-                "get_latest": "GET /api/automation/suggestions/latest"
+                "get_latest": "GET /api/automation/suggestions/latest",
+                "trigger_tests": "POST /api/automation/trigger",
+                "get_suggestions": "GET /api/automation/suggestions"
             }
         },
         "docs": "/docs"

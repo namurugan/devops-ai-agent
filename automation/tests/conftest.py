@@ -27,8 +27,12 @@ def driver():
   Opens browser before each test and closes it after each test.
   """
   options = Options()
-  # Run visible browser by default; change to "--headless=new" if you want headless
-  options.add_argument("--start-maximized")
+  if os.getenv("CI") == "true":
+    options.add_argument("--headless=new")
+    options.add_argument("--disable-gpu")
+    options.add_argument("--window-size=1920,1080")
+  else:
+    options.add_argument("--start-maximized")
 
   driver = webdriver.Chrome(options=options)
   driver.implicitly_wait(5)
@@ -62,7 +66,7 @@ def _send_error_to_ai_immediately(failure_info):
     
     # Avoid sending duplicate errors
     if test_name in _sent_failures:
-        sys.stdout.write(f"   ⏭  Skipping - already sent error for {test_name}\n")
+        sys.stdout.write(f"  Skipping - already sent error for {test_name}\n")
         sys.stdout.flush()
         return
     
@@ -341,9 +345,9 @@ def pytest_runtest_makereport(item, call):
         print(f"   Error: {error_message[:150]}...")
         print(f"   Error Type: {error_type}")
         print(f"   Total failures collected: {len(_collected_failures)}")
-        print(f"   ⏳ Will send all failures to AI after all tests complete...")
+        print(f"   Will send all failures to AI after all tests complete...")
     else:
-        sys.stdout.write(f"   ⏭  Skipping - conditions not met (when={rep.when}, failed={rep.failed})\n")
+        sys.stdout.write(f"   Skipping - conditions not met (when={rep.when}, failed={rep.failed})\n")
         sys.stdout.flush()
     
     # IMPORTANT: For hookwrapper, we don't return - the yield handles it
@@ -392,12 +396,12 @@ def pytest_sessionfinish(session, exitstatus):
     
     import sys
     sys.stdout.write("\n" + "=" * 80 + "\n")
-    sys.stdout.write(f"🤖 SENDING {len(_collected_failures)} TEST FAILURE(S) TO AI SERVICE\n")
+    sys.stdout.write(f"SENDING {len(_collected_failures)} TEST FAILURE(S) TO AI SERVICE\n")
     sys.stdout.write("=" * 80 + "\n")
     sys.stdout.flush()
     
     print("\n" + "=" * 80)
-    print(f"🤖 SENDING {len(_collected_failures)} TEST FAILURE(S) TO AI SERVICE")
+    print(f"SENDING {len(_collected_failures)} TEST FAILURE(S) TO AI SERVICE")
     print("=" * 80)
     
     # Show summary of all failures before sending

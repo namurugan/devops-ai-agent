@@ -1,55 +1,24 @@
-from fastapi import FastAPI, HTTPException, Depends
+"""
+Clean Backend API - Task Management System
+Connected to Supabase PostgreSQL Database
+"""
+from fastapi import FastAPI, HTTPException, Depends, Body
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-from sqlalchemy.exc import OperationalError
 from typing import List, Optional
-import uvicorn
-import time
-
 from datetime import datetime
+
 from database import SessionLocal, engine, Base
-from models import Task, TaskStatus, TaskPriority  # Import Task and enums
-from schemas import TaskCreate, TaskUpdate, TaskResponse
+from models import Task
 
-def init_db():
-    """Initialize database tables with retry logic"""
-    max_retries = 3
-    retry_delay = 2  # seconds
-    
-    for attempt in range(max_retries):
-        try:
-            Base.metadata.create_all(bind=engine)
-            print("Database tables created successfully!")
-            return True
-        except OperationalError as e:
-            if attempt < max_retries - 1:
-                print(f"Database connection failed (attempt {attempt + 1}/{max_retries}): {str(e)[:100]}")
-                print(f"Retrying in {retry_delay} seconds...")
-                time.sleep(retry_delay)
-            else:
-                print(f"Failed to connect to database after {max_retries} attempts")
-                print(f"Error: {str(e)[:200]}")
-                print("App will start but database operations may fail until connection is available")
-                return False
-        except Exception as e:
-            print(f"Unexpected error initializing database: {str(e)[:200]}")
-            return False
-    
-    return False
-
+# Initialize FastAPI app
 app = FastAPI(
     title="Task Management API",
-    description="A full-stack task management system with agentic AI integration",
-    version="1.0.0"
+    description="Task Management System with Supabase",
+    version="2.0.0"
 )
 
-@app.on_event("startup")
-async def startup_event():
-    """Initialize database on startup (non-blocking)"""
-    print("Starting up application...")
-    init_db()
-
-# CORS middleware
+# CORS Configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -64,7 +33,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Dependency to get DB session
+# Database dependency
 def get_db():
     db = SessionLocal()
     try:
@@ -72,17 +41,29 @@ def get_db():
     finally:
         db.close()
 
+# Initialize database on startup
+@app.on_event("startup")
+def startup_event():
+    try:
+        Base.metadata.create_all(bind=engine)
+        print("=" * 70)
+        print("Backend started successfully!")
+        print("Connected to Supabase database")
+        print("=" * 70)
+    except Exception as e:
+        print(f"Warning: Database initialization: {str(e)[:200]}")
 
+# Health check
 @app.get("/")
-async def root():
-    return {
-        "message": "Task Management API",
-        "version": "1.0.0",
-        "docs": "/docs"
-    }
+def root():
+    return {"message": "Task Management API", "version": "2.0.0"}
 
+@app.get("/api/health")
+def health():
+    return {"status": "healthy", "timestamp": datetime.utcnow().isoformat()}
 
-@app.get("/api/tasks", response_model=List[TaskResponse])
+# Get all tasks
+@app.get("/api/tasks")
 def get_tasks(
     skip: int = 0,
     limit: int = 100,
@@ -90,191 +71,162 @@ def get_tasks(
     priority: Optional[str] = None,
     db: Session = Depends(get_db)
 ):
-    """Get all tasks with optional filtering"""
     query = db.query(Task)
-    
     if status:
         query = query.filter(Task.status == status)
     if priority:
         query = query.filter(Task.priority == priority)
-    
     tasks = query.offset(skip).limit(limit).all()
-    return tasks
+    return [
+        {
+            "id": task.id,
+            "title": task.title,
+            "description": task.description,
+            "status": task.status,
+            "priority": task.priority,
+            "created_at": task.created_at.isoformat() if task.created_at else None,
+            "updated_at": task.updated_at.isoformat() if task.updated_at else None,
+            "due_date": task.due_date.isoformat() if task.due_date else None,
+            "tags": task.tags
+        }
+        for task in tasks
+    ]
 
-
-@app.get("/api/tasks/{task_id}", response_model=TaskResponse)
+# Get single task
+@app.get("/api/tasks/{task_id}")
 def get_task(task_id: int, db: Session = Depends(get_db)):
-    """Get a specific task by ID"""
     task = db.query(Task).filter(Task.id == task_id).first()
     if not task:
         raise HTTPException(status_code=404, detail="Task not found")
-    return task
+    return {
+        "id": task.id,
+        "title": task.title,
+        "description": task.description,
+        "status": task.status,
+        "priority": task.priority,
+        "created_at": task.created_at.isoformat() if task.created_at else None,
+        "updated_at": task.updated_at.isoformat() if task.updated_at else None,
+        "due_date": task.due_date.isoformat() if task.due_date else None,
+        "tags": task.tags
+    }
 
-
-@app.post("/api/tasks", response_model=TaskResponse, status_code=201)
-def create_task(task: TaskCreate, db: Session = Depends(get_db)):
-    """Create a new task"""
+# Create task (JSON body - for frontend)
+@app.post("/api/tasks", status_code=201)
+def create_task(data: dict = Body(...), db: Session = Depends(get_db)):
+    """Create task from JSON body"""
     try:
-        print(f"DEBUG: Creating task with data: {task.model_dump()}")
+        title = data.get("title", "")
+        if not title:
+            raise HTTPException(status_code=400, detail="Title is required")
         
-        # Test database connection first
-        try:
-            from sqlalchemy import text
-            db.execute(text("SELECT 1"))
-            print("DEBUG: Database connection OK")
-        except Exception as conn_e:
-            print(f"DEBUG: Database connection test failed: {conn_e}")
-            db.rollback()
-            raise HTTPException(
-                status_code=503,
-                detail=f"Database connection failed: {str(conn_e)[:200]}"
-            )
+        description = data.get("description")
+        status = data.get("status", "todo")
+        priority = data.get("priority", "medium")
+        due_date = data.get("due_date")
+        tags = data.get("tags")
         
-        # Check if table exists
-        try:
-            from sqlalchemy import text
-            result = db.execute(text("SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_name = 'tasks')"))
-            table_exists = result.scalar()
-            print(f"DEBUG: Table 'tasks' exists: {table_exists}")
-            if not table_exists:
-                print("DEBUG: Table 'tasks' does not exist, creating...")
-                Base.metadata.create_all(bind=engine)
-                print("DEBUG: Table created")
-        except Exception as table_e:
-            print(f"DEBUG: Error checking/creating table: {table_e}")
+        # Normalize to lowercase
+        status = status.lower() if status else "todo"
+        priority = priority.lower() if priority else "medium"
         
-        # Create task
-        print(f"DEBUG: Creating Task object...")
-        # Get raw dict - convert enums to strings explicitly
-        task_data = task.model_dump()
-        print(f"DEBUG: Task data from model_dump(): {task_data}")
+        # Parse due_date if provided
+        due_date_obj = None
+        if due_date:
+            try:
+                if isinstance(due_date, str):
+                    due_date_obj = datetime.fromisoformat(due_date.replace('Z', '+00:00'))
+                else:
+                    due_date_obj = due_date
+            except:
+                pass
         
-        # Convert enum values to lowercase strings explicitly
-        # Frontend sends lowercase strings, but Pydantic converts them to enum objects
-        # We need to convert enum objects back to lowercase strings for String columns
-        if 'status' in task_data:
-            status_val = task_data['status']
-            if isinstance(status_val, TaskStatus):
-                task_data['status'] = status_val.value  # Get lowercase string from enum
-            elif hasattr(status_val, 'value'):
-                task_data['status'] = status_val.value
-            elif isinstance(status_val, str):
-                task_data['status'] = status_val.lower()  # Ensure lowercase
-            else:
-                task_data['status'] = str(status_val).lower()
-            print(f"DEBUG: Status converted: '{task_data['status']}' (type: {type(task_data['status']).__name__})")
-        
-        if 'priority' in task_data:
-            priority_val = task_data['priority']
-            if isinstance(priority_val, TaskPriority):
-                task_data['priority'] = priority_val.value  # Get lowercase string from enum
-            elif hasattr(priority_val, 'value'):
-                task_data['priority'] = priority_val.value
-            elif isinstance(priority_val, str):
-                task_data['priority'] = priority_val.lower()  # Ensure lowercase
-            else:
-                task_data['priority'] = str(priority_val).lower()
-            print(f"DEBUG: Priority converted: '{task_data['priority']}' (type: {type(task_data['priority']).__name__})")
-        
-        print(f"DEBUG: Final task data: {task_data}")
-        db_task = Task(**task_data)
-        print(f"DEBUG: Task object created: {db_task}")
-        db.add(db_task)
-        print(f"DEBUG: Task added to session")
-        db.commit()
-        print(f"DEBUG: Transaction committed")
-        db.refresh(db_task)
-        print(f"DEBUG: Task refreshed with ID: {db_task.id}")
-        return db_task
-    except HTTPException:
-        raise  # Re-raise HTTP exceptions
-    except Exception as e:
-        error_type = type(e).__name__
-        error_msg = str(e)
-        print(f"ERROR creating task: {error_type}: {error_msg}")
-        import traceback
-        print("Full traceback:")
-        traceback.print_exc()
-        try:
-            db.rollback()
-        except:
-            pass
-        raise HTTPException(
-            status_code=500,
-            detail=f"Failed to create task: {error_type}: {error_msg[:200]}"
+        task = Task(
+            title=title,
+            description=description,
+            status=status,
+            priority=priority,
+            due_date=due_date_obj,
+            tags=tags
         )
-
-
-@app.put("/api/tasks/{task_id}", response_model=TaskResponse)
-def update_task(task_id: int, task_update: TaskUpdate, db: Session = Depends(get_db)):
-    """Update an existing task"""
-    try:
-        db_task = db.query(Task).filter(Task.id == task_id).first()
-        if not db_task:
-            raise HTTPException(status_code=404, detail="Task not found")
         
-        update_data = task_update.model_dump(exclude_unset=True)
-        
-        # Convert enum values to lowercase strings
-        if 'status' in update_data:
-            status_val = update_data['status']
-            if isinstance(status_val, TaskStatus):
-                update_data['status'] = status_val.value
-            elif hasattr(status_val, 'value'):
-                update_data['status'] = status_val.value
-            elif isinstance(status_val, str):
-                update_data['status'] = status_val.lower()
-        
-        if 'priority' in update_data:
-            priority_val = update_data['priority']
-            if isinstance(priority_val, TaskPriority):
-                update_data['priority'] = priority_val.value
-            elif hasattr(priority_val, 'value'):
-                update_data['priority'] = priority_val.value
-            elif isinstance(priority_val, str):
-                update_data['priority'] = priority_val.lower()
-        
-        for field, value in update_data.items():
-            setattr(db_task, field, value)
-        
-        db_task.updated_at = datetime.utcnow()
+        db.add(task)
         db.commit()
-        db.refresh(db_task)
-        return db_task
+        db.refresh(task)
+        
+        return {
+            "id": task.id,
+            "title": task.title,
+            "description": task.description,
+            "status": task.status,
+            "priority": task.priority,
+            "created_at": task.created_at.isoformat() if task.created_at else None,
+            "updated_at": task.updated_at.isoformat() if task.updated_at else None,
+            "due_date": task.due_date.isoformat() if task.due_date else None,
+            "tags": task.tags
+        }
     except HTTPException:
         raise
     except Exception as e:
         db.rollback()
-        print(f"ERROR updating task: {type(e).__name__}: {e}")
-        import traceback
-        traceback.print_exc()
-        raise HTTPException(
-            status_code=500,
-            detail=f"Failed to update task: {str(e)[:200]}"
-        )
+        raise HTTPException(status_code=500, detail=f"Failed to create task: {str(e)}")
 
-
-@app.delete("/api/tasks/{task_id}", status_code=204)
-def delete_task(task_id: int, db: Session = Depends(get_db)):
-    """Delete a task"""
-    db_task = db.query(Task).filter(Task.id == task_id).first()
-    if not db_task:
+# Update task
+@app.put("/api/tasks/{task_id}")
+def update_task(task_id: int, data: dict, db: Session = Depends(get_db)):
+    task = db.query(Task).filter(Task.id == task_id).first()
+    if not task:
         raise HTTPException(status_code=404, detail="Task not found")
     
-    db.delete(db_task)
+    try:
+        if "title" in data:
+            task.title = data["title"]
+        if "description" in data:
+            task.description = data.get("description")
+        if "status" in data:
+            task.status = data["status"].lower() if data["status"] else "todo"
+        if "priority" in data:
+            task.priority = data["priority"].lower() if data["priority"] else "medium"
+        if "due_date" in data:
+            due_date = data["due_date"]
+            if due_date:
+                try:
+                    task.due_date = datetime.fromisoformat(due_date.replace('Z', '+00:00')) if isinstance(due_date, str) else due_date
+                except:
+                    task.due_date = None
+            else:
+                task.due_date = None
+        if "tags" in data:
+            task.tags = data.get("tags")
+        
+        task.updated_at = datetime.utcnow()
+        db.commit()
+        db.refresh(task)
+        
+        return {
+            "id": task.id,
+            "title": task.title,
+            "description": task.description,
+            "status": task.status,
+            "priority": task.priority,
+            "created_at": task.created_at.isoformat() if task.created_at else None,
+            "updated_at": task.updated_at.isoformat() if task.updated_at else None,
+            "due_date": task.due_date.isoformat() if task.due_date else None,
+            "tags": task.tags
+        }
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Failed to update task: {str(e)}")
+
+# Delete task
+@app.delete("/api/tasks/{task_id}", status_code=204)
+def delete_task(task_id: int, db: Session = Depends(get_db)):
+    task = db.query(Task).filter(Task.id == task_id).first()
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    db.delete(task)
     db.commit()
     return None
 
-
-# Docker routes moved to docker-deploy project
-# app.include_router(docker_router)
-
-@app.get("/api/health")
-def health_check():
-    """Health check endpoint"""
-    return {"status": "healthy", "timestamp": datetime.utcnow().isoformat()}
-
-
 if __name__ == "__main__":
+    import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)
-

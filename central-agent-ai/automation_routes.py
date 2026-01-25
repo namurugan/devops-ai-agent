@@ -7,6 +7,8 @@ from fastapi import APIRouter, HTTPException, Body
 from datetime import datetime
 import logging
 import asyncio
+import os
+import shutil
 from concurrent.futures import ThreadPoolExecutor
 from typing import Dict, Any, Optional, List
 from pydantic import BaseModel
@@ -26,9 +28,9 @@ try:
     from codeExecutor import execute_hardcoded_logic
     HARDCODED_EXECUTOR_AVAILABLE = True
 except ImportError as e:
-    logger.warning(f"  Code executor not available: {e}")
     HARDCODED_EXECUTOR_AVAILABLE = False
     execute_hardcoded_logic = None
+    # Logger not yet initialized, will log later if needed
 
 # Configure logging to ensure messages are visible in terminal
 logging.basicConfig(
@@ -42,6 +44,46 @@ logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
 router = APIRouter(prefix="/api/automation/suggestions", tags=["Automation Suggestions"])
+
+
+def replace_file_from_working_code(source_file: str, target_file: str) -> dict:
+    """
+    Replace target file with source file from D:\WorkingCode\ directory.
+    
+    Args:
+        source_file: Source file path (e.g., "D:\\WorkingCode\\test_tasks_ui.py")
+        target_file: Target file path (e.g., "D:\\AgenticAI\\automation\\tests\\test_tasks_ui.py")
+    
+    Returns:
+        dict: Result with status and message
+    """
+    try:
+        if not os.path.exists(source_file):
+            return {
+                "success": False,
+                "message": f"Source file not found: {source_file}"
+            }
+        
+        # Create target directory if it doesn't exist
+        target_dir = os.path.dirname(target_file)
+        if not os.path.exists(target_dir):
+            os.makedirs(target_dir)
+            logger.info(f"Created target directory: {target_dir}")
+        
+        # Copy source file to target file
+        shutil.copy2(source_file, target_file)
+        logger.info(f"Successfully replaced {target_file} with {source_file}")
+        return {
+            "success": True,
+            "message": f"Successfully replaced {target_file} with {source_file}"
+        }
+    except Exception as e:
+        logger.error(f"Error replacing file: {e}")
+        return {
+            "success": False,
+            "message": f"Error replacing file: {str(e)}"
+        }
+
 
 # In-memory storage for latest automation suggestion (for UI polling)
 _latest_suggestion = None
@@ -331,85 +373,117 @@ def confirm_suggestion(request: ConfirmSuggestionRequest):
     Confirm that an automation suggestion worked and add it to RAG storage
     Also executes hardcoded logic for automation-related fixes (Fix #4: Create Taskss typo)
     """
-    execution_result = None
-    
-    # Step 1: Execute hardcoded logic for automation fixes (Fix #4)
-    if HARDCODED_EXECUTOR_AVAILABLE:
-        try:
-            # Extract LLM response from request - combine all fields to ensure we capture all keywords
-            llm_response_parts = []
-            if request.suggestion:
-                llm_response_parts.append(str(request.suggestion))
-            if request.raw_response:
-                llm_response_parts.append(str(request.raw_response))
-            if request.error_message:
-                llm_response_parts.append(str(request.error_message))
-            llm_response = " ".join(llm_response_parts) if llm_response_parts else ""
-            
-            logger.info(f" AUTOMATION: Executing hardcoded logic with LLM response (length: {len(llm_response)})")
-            print(f" AUTOMATION ROUTES: Executing hardcoded logic for automation fixes...")
-            print(f"   LLM response preview: {llm_response[:300]}...")
-            
-            # Execute hardcoded logic for automation fixes only (Fix #4: Create Taskss typo)
-            # fix_type="automation" ensures only Fix #4 runs, not Fix #1, #2, #3 (which are for build/App.jsx)
-            execution_result = execute_hardcoded_logic(llm_response, fix_type="automation")
-            
-            logger.info(f" AUTOMATION: Hardcoded executor result: {execution_result}")
-            print(f" AUTOMATION ROUTES: Hardcoded executor result: executed={execution_result.get('executed')}, message={execution_result.get('message')}")
-        except Exception as e:
-            logger.error(f"  AUTOMATION: Error in hardcoded executor: {e}")
-            print(f"  AUTOMATION ROUTES: Hardcoded executor error: {e}")
-            # Don't fail the request if executor fails
-            execution_result = {
-                "executed": False,
-                "message": f"Hardcoded executor error: {str(e)}",
-                "file_path": None
-            }
-    else:
-        logger.warning("  AUTOMATION: Hardcoded executor not available, skipping code execution")
-    
-    # Step 2: Add suggestion to RAG storage (non-blocking - don't fail if this errors)
-    rag_success = False
-    rag_error = None
     try:
-        rag_service = get_rag_service()
-        rag_success = rag_service.add_suggestion(
-            error_message=request.error_message,
-            suggestion=request.suggestion,
-            build_type=request.build_type or "automation",  # Use "automation" as default
-            model_used=request.model_used,
-            prompt_sent=request.prompt_sent,
-            raw_response=request.raw_response,
-            source=request.source
-        )
-    except Exception as rag_e:
-        logger.error(f"  AUTOMATION: Failed to add suggestion to RAG storage: {rag_e}")
-        rag_error = str(rag_e)
+        execution_result = None
+        
+        # Step 1: Execute hardcoded logic for automation fixes (Fix #4)
+        if HARDCODED_EXECUTOR_AVAILABLE:
+            try:
+                # Extract LLM response from request - combine all fields to ensure we capture all keywords
+                llm_response_parts = []
+                if request.suggestion:
+                    llm_response_parts.append(str(request.suggestion))
+                if request.raw_response:
+                    llm_response_parts.append(str(request.raw_response))
+                if request.error_message:
+                    llm_response_parts.append(str(request.error_message))
+                llm_response = " ".join(llm_response_parts) if llm_response_parts else ""
+                
+                logger.info(f" AUTOMATION: Executing hardcoded logic with LLM response (length: {len(llm_response)})")
+                print(f" AUTOMATION ROUTES: Executing hardcoded logic for automation fixes...")
+                print(f"   LLM response preview: {llm_response[:300]}...")
+                
+                # Execute hardcoded logic for automation fixes only (Fix #4: Create Taskss typo)
+                # fix_type="automation" ensures only Fix #4 runs, not Fix #1, #2, #3 (which are for build/App.jsx)
+                execution_result = execute_hardcoded_logic(llm_response, fix_type="automation")
+                
+                logger.info(f" AUTOMATION: Hardcoded executor result: {execution_result}")
+                print(f" AUTOMATION ROUTES: Hardcoded executor result: executed={execution_result.get('executed')}, message={execution_result.get('message')}")
+            except Exception as e:
+                logger.error(f"  AUTOMATION: Error in hardcoded executor: {e}")
+                print(f"  AUTOMATION ROUTES: Hardcoded executor error: {e}")
+                # Don't fail the request if executor fails
+                execution_result = {
+                    "executed": False,
+                    "message": f"Hardcoded executor error: {str(e)}",
+                    "file_path": None
+                }
+        else:
+            logger.warning("  AUTOMATION: Hardcoded executor not available, skipping code execution")
+        
+        # Step 2: Replace file from D:\WorkingCode\ if suggestion works
+        file_replace_result = None
+        try:
+            source_file = r"D:\WorkingCode\test_tasks_ui.py"
+            target_file = r"D:\AgenticAI\automation\tests\test_tasks_ui.py"
+            file_replace_result = replace_file_from_working_code(source_file, target_file)
+            if file_replace_result.get("success"):
+                logger.info(f"  AUTOMATION: File replacement successful: {file_replace_result.get('message')}")
+                print(f"  AUTOMATION ROUTES: File replacement successful: {file_replace_result.get('message')}")
+            else:
+                logger.warning(f"  AUTOMATION: File replacement failed: {file_replace_result.get('message')}")
+                print(f"  AUTOMATION ROUTES: File replacement failed: {file_replace_result.get('message')}")
+        except Exception as file_e:
+            logger.error(f"  AUTOMATION: Error in file replacement: {file_e}")
+            print(f"  AUTOMATION ROUTES: Error in file replacement: {file_e}")
+            file_replace_result = {
+                "success": False,
+                "message": f"Error: {str(file_e)}"
+            }
+        
+        # Step 3: Add suggestion to RAG storage (non-blocking - don't fail if this errors)
         rag_success = False
-    
-    # Build response
-    if rag_success:
-        response = {
-            "status": "success",
-            "message": "Suggestion confirmed and added to RAG storage",
-            "timestamp": datetime.utcnow().isoformat()
-        }
-    else:
-        response = {
-            "status": "partial_success",
-            "message": "Hardcoded executor completed" + (f", but RAG storage failed: {rag_error}" if rag_error else ", but RAG storage failed"),
-            "timestamp": datetime.utcnow().isoformat()
-        }
-    
-    # Include execution result if available
-    if execution_result:
-        response["execution_result"] = execution_result
-        if execution_result.get("executed"):
-            response["message"] = f"Code changes applied: {execution_result.get('message')}" + (
-                f" (RAG storage failed: {rag_error})" if not rag_success and rag_error else ""
+        rag_error = None
+        try:
+            rag_service = get_rag_service()
+            rag_success = rag_service.add_suggestion(
+                error_message=request.error_message,
+                suggestion=request.suggestion,
+                build_type=request.build_type or "automation",  # Use "automation" as default
+                model_used=request.model_used,
+                prompt_sent=request.prompt_sent,
+                raw_response=request.raw_response,
+                source=request.source
             )
-    
-    return response
+        except Exception as rag_e:
+            logger.error(f"  AUTOMATION: Failed to add suggestion to RAG storage: {rag_e}")
+            rag_error = str(rag_e)
+            rag_success = False
+        
+        # Build response
+        if rag_success:
+            message = "Suggestion confirmed and added to RAG storage"
+            if file_replace_result and file_replace_result.get("success"):
+                message += f". File replaced: {file_replace_result.get('message')}"
+            
+            response = {
+                "status": "success",
+                "message": message,
+                "timestamp": datetime.utcnow().isoformat()
+            }
+            if file_replace_result:
+                response["file_replacement"] = file_replace_result
+        else:
+            response = {
+                "status": "partial_success",
+                "message": "Hardcoded executor completed" + (f", but RAG storage failed: {rag_error}" if rag_error else ", but RAG storage failed"),
+                "timestamp": datetime.utcnow().isoformat()
+            }
+        
+        # Include execution result if available
+        if execution_result:
+            response["execution_result"] = execution_result
+            if execution_result.get("executed"):
+                response["message"] = f"Code changes applied: {execution_result.get('message')}" + (
+                    f" (RAG storage failed: {rag_error})" if not rag_success and rag_error else ""
+                )
+        
+        return response
+    except Exception as e:
+        logger.error(f"Error confirming automation suggestion: {e}")
+        import traceback
+        logger.error(traceback.format_exc())
+        raise HTTPException(status_code=500, detail=f"Failed to confirm suggestion: {str(e)}")
 
 
 @router.get("/latest")

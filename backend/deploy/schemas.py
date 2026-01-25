@@ -7,8 +7,9 @@ from models import TaskStatus, TaskPriority
 class TaskBase(BaseModel):
     title: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = None
-    status: TaskStatus = TaskStatus.TODO
-    priority: TaskPriority = TaskPriority.MEDIUM
+    # Accept both enum and string - Pydantic will convert string to enum automatically
+    status: TaskStatus | str = TaskStatus.TODO
+    priority: TaskPriority | str = TaskPriority.MEDIUM
     due_date: Optional[datetime] = None
     tags: Optional[str] = None
 

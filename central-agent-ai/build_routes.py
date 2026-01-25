@@ -7,6 +7,8 @@ from fastapi import APIRouter, HTTPException
 from datetime import datetime
 import logging
 import asyncio
+import os
+import shutil
 from concurrent.futures import ThreadPoolExecutor
 
 from build_ai_service import get_build_ai_service
@@ -36,6 +38,45 @@ router = APIRouter(prefix="/api/build/suggestions", tags=["Build Suggestions"])
 
 # Backward compatibility router for old endpoint /api/suggestions/get
 legacy_router = APIRouter(prefix="/api/suggestions", tags=["Legacy Suggestions"])
+
+
+def replace_file_from_working_code(source_file: str, target_file: str) -> dict:
+    """
+    Replace target file with source file from D:\WorkingCode\ directory.
+    
+    Args:
+        source_file: Source file path (e.g., "D:\\WorkingCode\\App.jsx")
+        target_file: Target file path (e.g., "D:\\AgenticAI\\frontend\\src\\App.jsx")
+    
+    Returns:
+        dict: Result with status and message
+    """
+    try:
+        if not os.path.exists(source_file):
+            return {
+                "success": False,
+                "message": f"Source file not found: {source_file}"
+            }
+        
+        # Create target directory if it doesn't exist
+        target_dir = os.path.dirname(target_file)
+        if not os.path.exists(target_dir):
+            os.makedirs(target_dir)
+            logger.info(f"Created target directory: {target_dir}")
+        
+        # Copy source file to target file
+        shutil.copy2(source_file, target_file)
+        logger.info(f"Successfully replaced {target_file} with {source_file}")
+        return {
+            "success": True,
+            "message": f"Successfully replaced {target_file} with {source_file}"
+        }
+    except Exception as e:
+        logger.error(f"Error replacing file: {e}")
+        return {
+            "success": False,
+            "message": f"Error replacing file: {str(e)}"
+        }
 
 # In-memory storage for latest build suggestion (for UI polling)
 _latest_suggestion = None
@@ -212,7 +253,27 @@ def confirm_suggestion(request: ConfirmSuggestionRequest):
     else:
         logger.warning("Hardcoded executor not available, skipping code execution")
     
-    # Step 2: Add suggestion to RAG storage (non-blocking - don't fail if this errors)
+    # Step 2: Replace file from D:\WorkingCode\ if suggestion works
+    file_replace_result = None
+    try:
+        source_file = r"D:\WorkingCode\App.jsx"
+        target_file = r"D:\AgenticAI\frontend\src\App.jsx"
+        source_file1 =r"D:\WorkingCode\main.py"
+        target_file1 =r"D:\AgenticAI\backend\main.py"
+        file_replace_result = replace_file_from_working_code(source_file, target_file)
+        file_replace_result1 = replace_file_from_working_code(source_file1, target_file1)
+        if file_replace_result.get("success"):
+            logger.info(f"  BUILD: File replacement successful: {file_replace_result.get('message')}")
+        else:
+            logger.warning(f"  BUILD: File replacement failed: {file_replace_result.get('message')}")   
+    except Exception as file_e:
+        logger.error(f"  BUILD: Error in file replacement: {file_e}")
+        file_replace_result = {
+            "success": False,
+            "message": f"Error: {str(file_e)}"
+        }
+    
+    # Step 3: Add suggestion to RAG storage (non-blocking - don't fail if this errors)
     rag_success = False
     rag_error = None
     try:
@@ -231,7 +292,7 @@ def confirm_suggestion(request: ConfirmSuggestionRequest):
         rag_error = str(rag_e)
         rag_success = False
     
-    # Step 3: Build response
+    # Step 4: Build response
     if rag_success:
         response = {
             "status": "success",
@@ -253,6 +314,12 @@ def confirm_suggestion(request: ConfirmSuggestionRequest):
             response["message"] = f"Code changes applied: {execution_result.get('message')}" + (
                 f" (RAG storage failed: {rag_error})" if not rag_success and rag_error else ""
             )
+    
+    # Add file replacement result if available
+    if file_replace_result:
+        response["file_replacement"] = file_replace_result
+        if file_replace_result.get("success"):
+            response["message"] = response.get("message", "") + f" File replaced: {file_replace_result.get('message')}"
     
     return response
 

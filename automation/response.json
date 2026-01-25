@@ -1,0 +1,742 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.7, pytest-8.3.3, pluggy-1.6.0 -- D:\Python\python.exe
+cachedir: .pytest_cache
+rootdir: D:\AgenticAI\automation
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.10.0, langsmith-0.6.2
+collecting ... collected 10 items
+
+tests/test_tasks_ui.py::test_delete_all_tasks 
+================================================================================
+ HOOK CALLED: test_delete_all_tasks, when: setup 
+================================================================================
+
+ HOOK CALLED: test_delete_all_tasks, when: setup 
+   Report: when=setup, failed=False, outcome=passed
+
+   Checking conditions:
+   - rep.when: setup
+   - rep.when == 'call': False
+   - rep.when == 'setup': True
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=setup, failed=False)
+
+================================================================================
+ HOOK CALLED: test_delete_all_tasks, when: call 
+================================================================================
+
+ HOOK CALLED: test_delete_all_tasks, when: call 
+   Report: when=call, failed=False, outcome=passed
+ Hook processed test: test_delete_all_tasks, when: call, failed: False, outcome: passed
+    This is a 'call' phase test
+   Failed status: False
+
+   Checking conditions:
+   - rep.when: call
+   - rep.when == 'call': True
+   - rep.when == 'setup': False
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=call, failed=False)
+PASSED                     [ 10%]
+================================================================================
+ HOOK CALLED: test_delete_all_tasks, when: teardown 
+================================================================================
+
+ HOOK CALLED: test_delete_all_tasks, when: teardown 
+   Report: when=teardown, failed=False, outcome=passed
+
+   Checking conditions:
+   - rep.when: teardown
+   - rep.when == 'call': False
+   - rep.when == 'setup': False
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=teardown, failed=False)
+
+tests/test_tasks_ui.py::test_task_positive_create_update_filter_delete 
+================================================================================
+ HOOK CALLED: test_task_positive_create_update_filter_delete, when: setup 
+================================================================================
+
+ HOOK CALLED: test_task_positive_create_update_filter_delete, when: setup 
+   Report: when=setup, failed=False, outcome=passed
+
+   Checking conditions:
+   - rep.when: setup
+   - rep.when == 'call': False
+   - rep.when == 'setup': True
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=setup, failed=False)
+
+================================================================================
+ HOOK CALLED: test_task_positive_create_update_filter_delete, when: call 
+================================================================================
+
+ HOOK CALLED: test_task_positive_create_update_filter_delete, when: call 
+   Report: when=call, failed=False, outcome=passed
+ Hook processed test: test_task_positive_create_update_filter_delete, when: call, failed: False, outcome: passed
+    This is a 'call' phase test
+   Failed status: False
+
+   Checking conditions:
+   - rep.when: call
+   - rep.when == 'call': True
+   - rep.when == 'setup': False
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=call, failed=False)
+PASSED [ 20%]
+================================================================================
+ HOOK CALLED: test_task_positive_create_update_filter_delete, when: teardown 
+================================================================================
+
+ HOOK CALLED: test_task_positive_create_update_filter_delete, when: teardown 
+   Report: when=teardown, failed=False, outcome=passed
+
+   Checking conditions:
+   - rep.when: teardown
+   - rep.when == 'call': False
+   - rep.when == 'setup': False
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=teardown, failed=False)
+
+tests/test_tasks_ui.py::test_task_negative_empty_title_validation 
+================================================================================
+ HOOK CALLED: test_task_negative_empty_title_validation, when: setup 
+================================================================================
+
+ HOOK CALLED: test_task_negative_empty_title_validation, when: setup 
+   Report: when=setup, failed=False, outcome=passed
+
+   Checking conditions:
+   - rep.when: setup
+   - rep.when == 'call': False
+   - rep.when == 'setup': True
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=setup, failed=False)
+
+================================================================================
+ HOOK CALLED: test_task_negative_empty_title_validation, when: call 
+================================================================================
+
+ HOOK CALLED: test_task_negative_empty_title_validation, when: call 
+   Report: when=call, failed=True, outcome=failed
+ Hook processed test: test_task_negative_empty_title_validation, when: call, failed: True, outcome: failed
+    This is a 'call' phase test
+   Failed status: True
+
+   Checking conditions:
+   - rep.when: call
+   - rep.when == 'call': True
+   - rep.when == 'setup': False
+   - rep.failed: True
+   - Should capture: True
+
+================================================================================
+ FAILURE DETECTED - ENTERING FAILURE HANDLING 
+================================================================================
+   Test: test_task_negative_empty_title_validation
+   Phase: call (setup=fixture error, call=test execution)
+   Failed: True, Outcome: failed
+
+================================================================================
+ FAILURE DETECTED - ENTERING FAILURE HANDLING 
+================================================================================
+   Test: test_task_negative_empty_title_validation
+   Phase: call (setup=fixture error, call=test execution)
+   Failed: True, Outcome: failed
+   excinfo found, error_type: NoSuchElementException
+   excinfo found, error_type: NoSuchElementException
+   Extracted from Selenium error format
+   Extracted from Selenium error format
+   Extracted error message: no such element: Unable to locate element: {"method":"xpath","selector":"//button[contains(., 'Creat...
+   Extracted error message: no such element: Unable to locate element: {"method":"xpath","selector":"//button[contains(., 'Creat...
+
+ TEST FAILED - ADDED TO COLLECTION 
+   Test: test_task_negative_empty_title_validation
+   Error: no such element: Unable to locate element: {"method":"xpath","selector":"//button[contains(., 'Create Taskss')]"}
+  (Session info: chrome=144.0.7559.9...
+   Error Type: NoSuchElementException
+   Total failures collected: 1
+
+ TEST FAILED - ADDED TO COLLECTION 
+   Test: test_task_negative_empty_title_validation
+   Error: no such element: Unable to locate element: {"method":"xpath","selector":"//button[contains(., 'Create Taskss')]"}
+  (Session info: chrome=144.0.7559.9...
+   Error Type: NoSuchElementException
+   Total failures collected: 1
+   Will send all failures to AI after all tests complete...
+FAILED [ 30%]
+================================================================================
+ HOOK CALLED: test_task_negative_empty_title_validation, when: teardown 
+================================================================================
+
+ HOOK CALLED: test_task_negative_empty_title_validation, when: teardown 
+   Report: when=teardown, failed=False, outcome=passed
+
+   Checking conditions:
+   - rep.when: teardown
+   - rep.when == 'call': False
+   - rep.when == 'setup': False
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=teardown, failed=False)
+
+tests/test_tasks_ui.py::test_task_ui_empty_state_message 
+================================================================================
+ HOOK CALLED: test_task_ui_empty_state_message, when: setup 
+================================================================================
+
+ HOOK CALLED: test_task_ui_empty_state_message, when: setup 
+   Report: when=setup, failed=False, outcome=passed
+
+   Checking conditions:
+   - rep.when: setup
+   - rep.when == 'call': False
+   - rep.when == 'setup': True
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=setup, failed=False)
+
+================================================================================
+ HOOK CALLED: test_task_ui_empty_state_message, when: call 
+================================================================================
+
+ HOOK CALLED: test_task_ui_empty_state_message, when: call 
+   Report: when=call, failed=False, outcome=passed
+ Hook processed test: test_task_ui_empty_state_message, when: call, failed: False, outcome: passed
+    This is a 'call' phase test
+   Failed status: False
+
+   Checking conditions:
+   - rep.when: call
+   - rep.when == 'call': True
+   - rep.when == 'setup': False
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=call, failed=False)
+PASSED          [ 40%]
+================================================================================
+ HOOK CALLED: test_task_ui_empty_state_message, when: teardown 
+================================================================================
+
+ HOOK CALLED: test_task_ui_empty_state_message, when: teardown 
+   Report: when=teardown, failed=False, outcome=passed
+
+   Checking conditions:
+   - rep.when: teardown
+   - rep.when == 'call': False
+   - rep.when == 'setup': False
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=teardown, failed=False)
+
+tests/test_tasks_ui.py::test_task_ui_create_simple_task_visible 
+================================================================================
+ HOOK CALLED: test_task_ui_create_simple_task_visible, when: setup 
+================================================================================
+
+ HOOK CALLED: test_task_ui_create_simple_task_visible, when: setup 
+   Report: when=setup, failed=False, outcome=skipped
+
+   Checking conditions:
+   - rep.when: setup
+   - rep.when == 'call': False
+   - rep.when == 'setup': True
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=setup, failed=False)
+SKIPPED  [ 50%]
+================================================================================
+ HOOK CALLED: test_task_ui_create_simple_task_visible, when: teardown 
+================================================================================
+
+ HOOK CALLED: test_task_ui_create_simple_task_visible, when: teardown 
+   Report: when=teardown, failed=False, outcome=passed
+
+   Checking conditions:
+   - rep.when: teardown
+   - rep.when == 'call': False
+   - rep.when == 'setup': False
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=teardown, failed=False)
+
+tests/test_tasks_ui.py::test_task_ui_cancel_button_closes_modal 
+================================================================================
+ HOOK CALLED: test_task_ui_cancel_button_closes_modal, when: setup 
+================================================================================
+
+ HOOK CALLED: test_task_ui_cancel_button_closes_modal, when: setup 
+   Report: when=setup, failed=False, outcome=skipped
+
+   Checking conditions:
+   - rep.when: setup
+   - rep.when == 'call': False
+   - rep.when == 'setup': True
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=setup, failed=False)
+SKIPPED  [ 60%]
+================================================================================
+ HOOK CALLED: test_task_ui_cancel_button_closes_modal, when: teardown 
+================================================================================
+
+ HOOK CALLED: test_task_ui_cancel_button_closes_modal, when: teardown 
+   Report: when=teardown, failed=False, outcome=passed
+
+   Checking conditions:
+   - rep.when: teardown
+   - rep.when == 'call': False
+   - rep.when == 'setup': False
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=teardown, failed=False)
+
+tests/test_tasks_ui.py::test_task_ui_close_modal_with_x_icon 
+================================================================================
+ HOOK CALLED: test_task_ui_close_modal_with_x_icon, when: setup 
+================================================================================
+
+ HOOK CALLED: test_task_ui_close_modal_with_x_icon, when: setup 
+   Report: when=setup, failed=False, outcome=skipped
+
+   Checking conditions:
+   - rep.when: setup
+   - rep.when == 'call': False
+   - rep.when == 'setup': True
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=setup, failed=False)
+SKIPPED     [ 70%]
+================================================================================
+ HOOK CALLED: test_task_ui_close_modal_with_x_icon, when: teardown 
+================================================================================
+
+ HOOK CALLED: test_task_ui_close_modal_with_x_icon, when: teardown 
+   Report: when=teardown, failed=False, outcome=passed
+
+   Checking conditions:
+   - rep.when: teardown
+   - rep.when == 'call': False
+   - rep.when == 'setup': False
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=teardown, failed=False)
+
+tests/test_tasks_ui.py::test_task_ui_create_multiple_tasks 
+================================================================================
+ HOOK CALLED: test_task_ui_create_multiple_tasks, when: setup 
+================================================================================
+
+ HOOK CALLED: test_task_ui_create_multiple_tasks, when: setup 
+   Report: when=setup, failed=False, outcome=skipped
+
+   Checking conditions:
+   - rep.when: setup
+   - rep.when == 'call': False
+   - rep.when == 'setup': True
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=setup, failed=False)
+SKIPPED (...) [ 80%]
+================================================================================
+ HOOK CALLED: test_task_ui_create_multiple_tasks, when: teardown 
+================================================================================
+
+ HOOK CALLED: test_task_ui_create_multiple_tasks, when: teardown 
+   Report: when=teardown, failed=False, outcome=passed
+
+   Checking conditions:
+   - rep.when: teardown
+   - rep.when == 'call': False
+   - rep.when == 'setup': False
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=teardown, failed=False)
+
+tests/test_tasks_ui.py::test_task_negative_invalid_status_change 
+================================================================================
+ HOOK CALLED: test_task_negative_invalid_status_change, when: setup 
+================================================================================
+
+ HOOK CALLED: test_task_negative_invalid_status_change, when: setup 
+   Report: when=setup, failed=False, outcome=skipped
+
+   Checking conditions:
+   - rep.when: setup
+   - rep.when == 'call': False
+   - rep.when == 'setup': True
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=setup, failed=False)
+SKIPPED [ 90%]
+================================================================================
+ HOOK CALLED: test_task_negative_invalid_status_change, when: teardown 
+================================================================================
+
+ HOOK CALLED: test_task_negative_invalid_status_change, when: teardown 
+   Report: when=teardown, failed=False, outcome=passed
+
+   Checking conditions:
+   - rep.when: teardown
+   - rep.when == 'call': False
+   - rep.when == 'setup': False
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=teardown, failed=False)
+
+tests/test_tasks_ui.py::test_delete_all_tasks_end 
+================================================================================
+ HOOK CALLED: test_delete_all_tasks_end, when: setup 
+================================================================================
+
+ HOOK CALLED: test_delete_all_tasks_end, when: setup 
+   Report: when=setup, failed=False, outcome=skipped
+
+   Checking conditions:
+   - rep.when: setup
+   - rep.when == 'call': False
+   - rep.when == 'setup': True
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=setup, failed=False)
+SKIPPED (Temporari...) [100%]
+================================================================================
+ HOOK CALLED: test_delete_all_tasks_end, when: teardown 
+================================================================================
+
+ HOOK CALLED: test_delete_all_tasks_end, when: teardown 
+   Report: when=teardown, failed=False, outcome=passed
+
+   Checking conditions:
+   - rep.when: teardown
+   - rep.when == 'call': False
+   - rep.when == 'setup': False
+   - rep.failed: False
+   - Should capture: False
+   Skipping - conditions not met (when=teardown, failed=False)
+
+================================================================================
+ DEBUG: pytest_sessionfinish HOOK CALLED
+================================================================================
+   Collected failures count: 1
+   Exit status: 1
+   Session items: 10
+================================================================================
+
+
+================================================================================
+ DEBUG: pytest_sessionfinish HOOK CALLED
+================================================================================
+   Collected failures count: 1
+   Exit status: 1
+   Session items: 10
+================================================================================
+
+
+ VERIFICATION: About to send 1 failure(s)
+   Failure list: [{'error_message': 'no such element: Unable to locate element: {"method":"xpath","selector":"//button[contains(., \'Create Taskss\')]"}\n  (Session info: chrome=144.0.7559.96); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#no-such-element-exception', 'test_name': 'test_task_negative_empty_title_validation', 'error_type': 'NoSuchElementException'}]
+
+ VERIFICATION: About to send 1 failure(s)
+   Failure list: [{'error_message': 'no such element: Unable to locate element: {"method":"xpath","selector":"//button[contains(., \'Create Taskss\')]"}\n  (Session info: chrome=144.0.7559.96); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#no-such-element-exception', 'test_name': 'test_task_negative_empty_title_validation', 'error_type': 'NoSuchElementException'}]
+
+================================================================================
+SENDING 1 TEST FAILURE(S) TO AI SERVICE
+================================================================================
+
+================================================================================
+SENDING 1 TEST FAILURE(S) TO AI SERVICE
+================================================================================
+
+ SUMMARY OF ALL FAILURES (1 total):
+--------------------------------------------------------------------------------
+  1. test_task_negative_empty_title_validation: NoSuchElementException
+     Error: no such element: Unable to locate element: {"method":"xpath","selector":"//button[contains(., 'Creat...
+--------------------------------------------------------------------------------
+
+ Now sending all 1 failure(s) to AI for fixes...
+
+ DEBUG: AI Service URL: http://localhost:8002
+ DEBUG: AI Service URL: http://localhost:8002
+
+ Testing connection to AI service: http://localhost:8002
+
+ Testing connection to AI service: http://localhost:8002
+    Health check: 200
+    Health check: 200
+      Response: {'status': 'healthy', 'service': 'agentic-ai', 'timestamp': '2026-01-25T10:12:37.210090'}
+      Response: {'status': 'healthy', 'service': 'agentic-ai', 'timestamp': '2026-01-25T10:12:37.210090'}
+    Test endpoint: 200
+    Test endpoint: 200
+      Response: {'status': 'ok', 'message': 'Automation routes are working', 'timestamp': '2026-01-25T10:12:39.260018'}
+      Response: {'status': 'ok', 'message': 'Automation routes are working', 'timestamp': '2026-01-25T10:12:39.260018'}
+
+ SENDING ALL 1 FAILURE(S) TOGETHER TO AI SERVICE
+   Combined error message length: 547 characters
+   Number of failures: 1
+
+ SENDING ALL 1 FAILURE(S) TOGETHER TO AI SERVICE
+   Combined error message length: 547 characters
+   Number of failures: 1
+
+    Sending POST request to: http://localhost:8002/api/automation/suggestions/get
+    Request contains 1 failure(s)
+
+    Sending POST request to: http://localhost:8002/api/automation/suggestions/get
+    Request contains 1 failure(s)
+    SENDING ALL FAILURES TOGETHER NOW...
+    REQUEST SENT! Response status: 200
+    REQUEST SENT! Response status: 200
+
+================================================================================
+ AI SUGGESTION RECEIVED FOR ALL 1 FAILURE(S)
+================================================================================
+### Response:
+{
+  "root_cause": "NoSuchElementException",
+  "solution": "Check if the element exists before trying to locate it",
+  "code": "driver.findElement(By.xpath(\"//button[contains(., 'Create Taskss')]\"));",
+  "confidence": 0.9
+}
+================================================================================
+
+
+================================================================================
+ AI SUGGESTION RECEIVED FOR ALL 1 FAILURE(S)
+================================================================================
+### Response:
+{
+  "root_cause": "NoSuchElementException",
+  "solution": "Check if the element exists before trying to locate it",
+  "code": "driver.findElement(By.xpath(\"//button[contains(., 'Create Taskss')]\"));",
+  "confidence": 0.9
+}
+================================================================================
+
+
+================================================================================
+ Finished processing 1 failure(s)
+================================================================================
+
+
+
+================================== FAILURES ===================================
+__________________ test_task_negative_empty_title_validation __________________
+
+driver = <selenium.webdriver.chrome.webdriver.WebDriver (session="201e2cabdabf80767a7094fc49e106ff")>
+base_url = 'http://localhost:3002'
+
+    @pytest.mark.ui
+    def test_task_negative_empty_title_validation(driver, base_url):
+      """Negative flow: try to submit task form without a title (HTML5 validation)."""
+      _open_tasks_tab(driver, base_url)
+      time.sleep(1)
+      _open_new_task_form(driver)
+      time.sleep(1)  # Let user see form open
+    
+    
+      title_input = driver.find_element(By.XPATH, "//label[contains(., 'Title')]/following-sibling::input")
+      title_input.clear()
+      time.sleep(1)  # Let user see empty field
+    
+>     create_btn = driver.find_element(By.XPATH, "//button[contains(., 'Create Taskss')]")
+
+tests\test_tasks_ui.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+D:\Python\Lib\site-packages\selenium\webdriver\remote\webdriver.py:748: in find_element
+    return self.execute(Command.FIND_ELEMENT, {"using": by, "value": value})["value"]
+D:\Python\Lib\site-packages\selenium\webdriver\remote\webdriver.py:354: in execute
+    self.error_handler.check_response(response)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <selenium.webdriver.remote.errorhandler.ErrorHandler object at 0x000002B683D9DBD0>
+response = {'status': 404, 'value': '{"value":{"error":"no such element","message":"no such element: Unable to locate element: {\...ff7da5999cc\\n\\t0x7ff7da57ebf4\\n\\t0x7ff7da57eda6\\n\\t0x7ff7da564e87\\n\\t0x7ffb0fcae8d7\\n\\t0x7ffb1152c53c\\n"}}'}
+
+    def check_response(self, response: Dict[str, Any]) -> None:
+        """Checks that a JSON response from the WebDriver does not have an
+        error.
+    
+        :Args:
+         - response - The JSON response from the WebDriver server as a dictionary
+           object.
+    
+        :Raises: If the response contains an error message.
+        """
+        status = response.get("status", None)
+        if not status or status == ErrorCode.SUCCESS:
+            return
+        value = None
+        message = response.get("message", "")
+        screen: str = response.get("screen", "")
+        stacktrace = None
+        if isinstance(status, int):
+            value_json = response.get("value", None)
+            if value_json and isinstance(value_json, str):
+                import json
+    
+                try:
+                    value = json.loads(value_json)
+                    if len(value) == 1:
+                        value = value["value"]
+                    status = value.get("error", None)
+                    if not status:
+                        status = value.get("status", ErrorCode.UNKNOWN_ERROR)
+                        message = value.get("value") or value.get("message")
+                        if not isinstance(message, str):
+                            value = message
+                            message = message.get("message")
+                    else:
+                        message = value.get("message", None)
+                except ValueError:
+                    pass
+    
+        exception_class: Type[WebDriverException]
+        e = ErrorCode()
+        error_codes = [item for item in dir(e) if not item.startswith("__")]
+        for error_code in error_codes:
+            error_info = getattr(ErrorCode, error_code)
+            if isinstance(error_info, list) and status in error_info:
+                exception_class = getattr(ExceptionMapping, error_code, WebDriverException)
+                break
+        else:
+            exception_class = WebDriverException
+    
+        if not value:
+            value = response["value"]
+        if isinstance(value, str):
+            raise exception_class(value)
+        if message == "" and "message" in value:
+            message = value["message"]
+    
+        screen = None  # type: ignore[assignment]
+        if "screen" in value:
+            screen = value["screen"]
+    
+        stacktrace = None
+        st_value = value.get("stackTrace") or value.get("stacktrace")
+        if st_value:
+            if isinstance(st_value, str):
+                stacktrace = st_value.split("\n")
+            else:
+                stacktrace = []
+                try:
+                    for frame in st_value:
+                        line = frame.get("lineNumber", "")
+                        file = frame.get("fileName", "<anonymous>")
+                        if line:
+                            file = f"{file}:{line}"
+                        meth = frame.get("methodName", "<anonymous>")
+                        if "className" in frame:
+                            meth = f"{frame['className']}.{meth}"
+                        msg = "    at %s (%s)"
+                        msg = msg % (meth, file)
+                        stacktrace.append(msg)
+                except TypeError:
+                    pass
+        if exception_class == UnexpectedAlertPresentException:
+            alert_text = None
+            if "data" in value:
+                alert_text = value["data"].get("text")
+            elif "alert" in value:
+                alert_text = value["alert"].get("text")
+            raise exception_class(message, screen, stacktrace, alert_text)  # type: ignore[call-arg]  # mypy is not smart enough here
+>       raise exception_class(message, screen, stacktrace)
+E       selenium.common.exceptions.NoSuchElementException: Message: no such element: Unable to locate element: {"method":"xpath","selector":"//button[contains(., 'Create Taskss')]"}
+E         (Session info: chrome=144.0.7559.96); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#no-such-element-exception
+E       Stacktrace:
+E       Symbols not available. Dumping unresolved backtrace:
+E       	0x7ff7da575715
+E       	0x7ff7da575770
+E       	0x7ff7da32108d
+E       	0x7ff7da37c3be
+E       	0x7ff7da37c6cc
+E       	0x7ff7da3cd2f7
+E       	0x7ff7da3c9e45
+E       	0x7ff7da36cc28
+E       	0x7ff7da36db33
+E       	0x7ff7da85e9f0
+E       	0x7ff7da858ded
+E       	0x7ff7da87969a
+E       	0x7ff7da5911e5
+E       	0x7ff7da5999cc
+E       	0x7ff7da57ebf4
+E       	0x7ff7da57eda6
+E       	0x7ff7da564e87
+E       	0x7ffb0fcae8d7
+E       	0x7ffb1152c53c
+
+D:\Python\Lib\site-packages\selenium\webdriver\remote\errorhandler.py:229: NoSuchElementException
+============================== warnings summary ===============================
+tests\test_tasks_ui.py:54
+  D:\AgenticAI\automation\tests\test_tasks_ui.py:54: PytestUnknownMarkWarning: Unknown pytest.mark.ui - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.ui
+
+tests\test_tasks_ui.py:94
+  D:\AgenticAI\automation\tests\test_tasks_ui.py:94: PytestUnknownMarkWarning: Unknown pytest.mark.ui - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.ui
+
+tests\test_tasks_ui.py:161
+  D:\AgenticAI\automation\tests\test_tasks_ui.py:161: PytestUnknownMarkWarning: Unknown pytest.mark.ui - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.ui
+
+tests\test_tasks_ui.py:183
+  D:\AgenticAI\automation\tests\test_tasks_ui.py:183: PytestUnknownMarkWarning: Unknown pytest.mark.ui - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.ui
+
+tests\test_tasks_ui.py:194
+  D:\AgenticAI\automation\tests\test_tasks_ui.py:194: PytestUnknownMarkWarning: Unknown pytest.mark.ui - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.ui
+
+tests\test_tasks_ui.py:225
+  D:\AgenticAI\automation\tests\test_tasks_ui.py:225: PytestUnknownMarkWarning: Unknown pytest.mark.ui - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.ui
+
+tests\test_tasks_ui.py:245
+  D:\AgenticAI\automation\tests\test_tasks_ui.py:245: PytestUnknownMarkWarning: Unknown pytest.mark.ui - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.ui
+
+tests\test_tasks_ui.py:261
+  D:\AgenticAI\automation\tests\test_tasks_ui.py:261: PytestUnknownMarkWarning: Unknown pytest.mark.ui - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.ui
+
+tests\test_tasks_ui.py:296
+  D:\AgenticAI\automation\tests\test_tasks_ui.py:296: PytestUnknownMarkWarning: Unknown pytest.mark.ui - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.ui
+
+tests\test_tasks_ui.py:372
+  D:\AgenticAI\automation\tests\test_tasks_ui.py:372: PytestUnknownMarkWarning: Unknown pytest.mark.ui - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.ui
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_tasks_ui.py::test_task_negative_empty_title_validation - selenium.common.exceptions.NoSuchElementException: Message: no such element: Unable to locate element: {"method":"xpath","selector":"//button[contains(., 'Create Taskss')]"}
+  (Session info: chrome=144.0.7559.96); For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#no-such-element-exception
+Stacktrace:
+Symbols not available. Dumping unresolved backtrace:
+	0x7ff7da575715
+	0x7ff7da575770
+	0x7ff7da32108d
+	0x7ff7da37c3be
+	0x7ff7da37c6cc
+	0x7ff7da3cd2f7
+	0x7ff7da3c9e45
+	0x7ff7da36cc28
+	0x7ff7da36db33
+	0x7ff7da85e9f0
+	0x7ff7da858ded
+	0x7ff7da87969a
+	0x7ff7da5911e5
+	0x7ff7da5999cc
+	0x7ff7da57ebf4
+	0x7ff7da57eda6
+	0x7ff7da564e87
+	0x7ffb0fcae8d7
+	0x7ffb1152c53c
+======= 1 failed, 3 passed, 6 skipped, 10 warnings in 171.24s (0:02:51) =======
